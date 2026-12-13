@@ -1,0 +1,15 @@
+id,name,area,region,lat,lon,site,link,note
+yosemite-falls,Yosemite Falls,Yosemite Valley,Sierra Nevada,37.7566,-119.5966,11264500,same_watershed,"Yosemite Creek has no gauge, so this uses the Merced River above the valley, which rises and falls with the same snowmelt."
+vernal-fall,Vernal Fall,Yosemite Valley,Sierra Nevada,37.7277,-119.5441,11264500,same_creek,The gauge is on the Merced River about 1 km below the fall.
+bridalveil-fall,Bridalveil Fall,Yosemite Valley,Sierra Nevada,37.7166,-119.6463,11266500,same_watershed,Bridalveil Creek joins the Merced River above this gauge.
+rainbow-falls,Rainbow Falls,Devils Postpile,Sierra Nevada,37.6005,-119.0820,11224000,same_creek,The gauge is on the Middle Fork San Joaquin a few km below the falls.
+tokopah-falls,Tokopah Falls,Sequoia National Park,Sierra Nevada,36.6168,-118.6950,11206820,same_creek,"The gauge is on the Marble Fork of the Kaweah near Lodgepole, below the falls."
+horsetail-falls,Horsetail Falls,Lake Tahoe,Sierra Nevada,38.8302,-120.1219,103366092,nearby,"Pyramid Creek has no gauge, so this uses the Upper Truckee River across Echo Summit, fed by the same snowpack."
+burney-falls,Burney Falls,McArthur-Burney Falls State Park,Northern California,41.0122,-121.6514,,spring_fed,"Fed by underground springs, so it flows all year. No gauge needed."
+mcway-falls,McWay Falls,Big Sur,Big Sur and Bay Area,36.1580,-121.6720,11143000,nearby,"McWay Creek has no gauge, so this uses the Big Sur River about 13 km north."
+pfeiffer-falls,Pfeiffer Falls,Big Sur,Big Sur and Bay Area,36.2511,-121.7811,11143000,same_watershed,Pfeiffer Redwood Creek flows into the Big Sur River just above this gauge.
+alamere-falls,Alamere Falls,Point Reyes,Big Sur and Bay Area,37.9532,-122.7853,11460400,nearby,"Uses Lagunitas Creek, the closest gauge. Reservoirs upstream smooth its flow, but it still jumps after storms."
+cataract-falls,Cataract Falls,Mount Tamalpais,Big Sur and Bay Area,37.9356,-122.6408,11460400,same_watershed,"Cataract Creek drains into Alpine Lake, upstream of this Lagunitas Creek gauge."
+switzer-falls,Switzer Falls,Angeles National Forest,Southern California,34.2640,-118.1520,11098000,same_creek,The gauge is on the Arroyo Seco a few km below the falls.
+eaton-canyon-falls,Eaton Canyon Falls,Pasadena,Southern California,34.1950,-118.0960,11098000,nearby,"Eaton Creek has no gauge, so this uses the Arroyo Seco, one canyon to the west."
+cedar-creek-falls,Cedar Creek Falls,Cleveland National Forest,Southern California,32.9922,-116.7351,11025500,nearby,"Uses Santa Ysabel Creek, the closest gauge in the same river system."
