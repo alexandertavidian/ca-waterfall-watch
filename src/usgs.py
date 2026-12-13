@@ -12,7 +12,11 @@ from a saved snapshot as well as from the live service.
 from __future__ import annotations
 
 import datetime as dt
+import gzip
+import http.client
 import json
+import time
+import urllib.error
 import urllib.request
 from statistics import median
 from zoneinfo import ZoneInfo
@@ -21,13 +25,33 @@ BASE = "https://waterservices.usgs.gov/nwis/"
 PARAM = "00060"  # discharge, cubic feet per second
 DAYS = 35
 TZ = ZoneInfo("America/Los_Angeles")
-HEADERS = {"User-Agent": "ca-waterfall-watch (weekly portfolio project)"}
+HEADERS = {"User-Agent": "ca-waterfall-watch (weekly portfolio project)", "Accept-Encoding": "gzip"}
+RETRIES = 5
 
 
-def _get(path: str, timeout: int = 60) -> str:
+def _get(path: str, timeout: int = 90, retries: int = RETRIES, wait: float = 5.0) -> str:
+    """GET a USGS endpoint, gzip-compressed, retrying dropped or slow responses.
+
+    The service sometimes closes a long response partway through, so a cut-off
+    download, a timeout or a 5xx is retried with a growing pause.
+    """
     req = urllib.request.Request(BASE + path, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8")
+    for attempt in range(1, retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+                return body.decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == retries:
+                raise
+        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError,
+                ConnectionError, EOFError, OSError):
+            if attempt == retries:
+                raise
+        print(f"  USGS request failed (try {attempt} of {retries}), retrying: {path[:60]}")
+        time.sleep(wait * attempt)
 
 
 def r3(x):
@@ -100,13 +124,22 @@ def reduce(iv_json: dict, dv_json: dict, stat_rows: list, today: dt.date) -> lis
     return out
 
 
+def _daily(sites: list[str]) -> dict:
+    """Daily means for the last 40 days, one gauge per request to keep each response small."""
+    series = []
+    for site in sites:
+        js = json.loads(_get(f"dv/?format=json&sites={site}&parameterCd={PARAM}&period=P40D&siteStatus=all"))
+        series += js["value"]["timeSeries"]
+    return {"value": {"timeSeries": series}}
+
+
 def fetch(sites: list[str], now: dt.datetime | None = None) -> dict:
     now = now or dt.datetime.now(TZ)
     gauges = []
     for i in range(0, len(sites), 10):
         batch = ",".join(sites[i:i + 10])
         iv = json.loads(_get(f"iv/?format=json&sites={batch}&parameterCd={PARAM}&siteStatus=all"))
-        dv = json.loads(_get(f"dv/?format=json&sites={batch}&parameterCd={PARAM}&period=P40D&siteStatus=all"))
+        dv = _daily(sites[i:i + 10])
         stat = parse_rdb(_get(f"stat/?format=rdb&sites={batch}&statReportType=daily"
                               f"&statTypeCd=all&parameterCd={PARAM}"))
         gauges += reduce(iv, dv, stat, now.date())
