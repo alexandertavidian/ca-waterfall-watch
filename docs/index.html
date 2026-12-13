@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are California's waterfalls flowing?</title>
+<meta name="description" content="A weekly check of 14 California waterfalls against live USGS stream gauges: is each one flowing, and how does it compare with normal for this time of year?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --paper:#f5f2ea;--card:#fffdf8;--ink:#1c2621;--ink2:#56625b;--ink3:#7d877f;--line:#e2ddd0;--accent:#11706b;
+ --roaring:#0b4a86;--strong:#2b7bbd;--flowing:#1f8f7e;--low:#c98a1c;--very_low:#c4542f;--trickle:#8f8170;--always:#6b4f96;--no_data:#b8b8b8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header.hero{padding:46px 0 22px}
+.eyebrow{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.04;margin:10px 0 14px;letter-spacing:-.01em}
+h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;margin:0 0 6px}
+.lead{font-size:18.5px;max-width:760px;color:var(--ink)}
+.sub{color:var(--ink2);font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;font-size:14px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+section{padding:26px 0}
+.sec-sub{color:var(--ink2);margin:0 0 18px;max-width:720px}
+.overview{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:28px;align-items:start}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+#map{width:100%;height:auto;display:block}
+#map .ca{fill:#ebe6d9;stroke:#cfc7b4;stroke-width:1.2}
+#map circle{stroke:#fff;stroke-width:1.6;cursor:pointer}
+#map circle:hover,#map circle.hl{stroke:var(--ink);stroke-width:2.2}
+#map text{font-size:11px;fill:var(--ink2);pointer-events:none}
+.maptip{font-size:13px;color:var(--ink2);min-height:20px;margin-top:6px}
+table.quick{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.quick th,.quick td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}
+.quick th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:600;background:#faf7ef}
+.quick tr:last-child td{border-bottom:0}
+.quick td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick tr.reg td{background:#f7f3ea;font-weight:600;font-size:12.5px;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.quick a{color:inherit;text-decoration:none}
+.quick a:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;border-radius:999px;padding:2px 10px 2px 8px;color:#fff;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.card.flash{box-shadow:0 0 0 3px var(--accent)}
+.card h3{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0;line-height:1.15}
+.card .area{color:var(--ink2);font-size:13.5px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1}
+.big span{color:var(--ink2);font-size:13.5px}
+.cmp{font-size:14px}
+.spark{width:100%;height:96px;display:block}
+.spark .band{fill:#dfe9e4}
+.spark .med{stroke:#93a39a;stroke-width:1.3;stroke-dasharray:3 3;fill:none}
+.spark .now{stroke:var(--ink);stroke-width:2;fill:none}
+.spark text{font-size:10.5px;fill:var(--ink3)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink3);flex-wrap:wrap}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.season{font-size:13.5px;color:var(--ink2)}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:42px;margin-top:4px}
+.months div{background:#cfdcd5;border-radius:2px 2px 0 0;min-height:2px;position:relative}
+.months div.cur{background:var(--accent)}
+.mlab{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10px;color:var(--ink3);text-align:center}
+.foot{font-size:12.5px;color:var(--ink3);border-top:1px dashed var(--line);padding-top:8px}
+.foot b{color:var(--ink2);font-weight:600}
+.always{font-size:14.5px;color:var(--ink2);padding:6px 0}
+.weeks{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.weeks table{border-collapse:collapse;width:100%;min-width:560px}
+.weeks th,.weeks td{padding:7px 10px;font-size:13.5px;border-bottom:1px solid var(--line);text-align:left}
+.weeks th{font-size:12px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.weeks td.c{padding:5px}
+.weeks td.c div{height:26px;border-radius:5px;color:#fff;font-size:11.5px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.how h3{margin:0 0 6px;font-size:16px}
+.how p{margin:0;color:var(--ink2);font-size:14.5px}
+.warn{background:#fff6e6;border:1px solid #f0d9a8;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:16px}
+footer{padding:30px 0 44px;color:var(--ink3);font-size:13.5px}
+.err{background:#fde8e3;border:1px solid #f1b9aa;padding:12px 16px;border-radius:10px;margin:20px 0}
+@media (max-width:820px){.overview{grid-template-columns:1fr}.mapbox{max-width:420px}}
+@media (max-width:420px){.grid{grid-template-columns:1fr}.quick td,.quick th{padding:8px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+ <div class="eyebrow">Weekly California waterfall report</div>
+ <h1>Are the waterfalls flowing?</h1>
+ <p class="lead" id="lead">Loading the latest stream readings…</p>
+ <div class="sub" id="updated"></div>
+ <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="wrap">
+ <div id="error"></div>
+
+ <section id="overview">
+  <h2>At a glance</h2>
+  <p class="sec-sub">Each waterfall is matched to the closest useful USGS stream gauge. Its status compares today's flow with every past year on the same date.</p>
+  <div class="overview">
+   <div class="mapbox"><svg id="map" role="img" aria-label="Map of California with each waterfall colored by status"></svg><div class="maptip" id="maptip">Tap a dot to jump to that waterfall.</div></div>
+   <table class="quick" id="quick"></table>
+  </div>
+ </section>
+
+ <section id="falls">
+  <h2>Waterfall by waterfall</h2>
+  <p class="sec-sub">The chart on each card shows the last five weeks of daily flow against the normal range for those dates. The bars show which months usually bring the most water.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+ </section>
+
+ <section id="history">
+  <h2>The last few weeks</h2>
+  <p class="sec-sub">Each cell is that week's typical status. A new column is added every Monday.</p>
+  <div class="weeks" id="weeks"></div>
+ </section>
+
+ <section id="how">
+  <h2>How it works</h2>
+  <div class="how">
+   <div><h3>Live gauges</h3><p>Every Monday a GitHub Action pulls the latest discharge readings (cubic feet per second) from nine USGS stream gauges, plus each gauge's daily flow percentiles over its full record, some going back to 1913.</p></div>
+   <div><h3>Normal for the date</h3><p>Today's flow is placed among the 10th, 25th, 50th, 75th and 90th percentiles for this calendar day. Above the 75th is Strong, above the 90th is Roaring, below the 25th is Low.</p></div>
+   <div><h3>A floor for dry creeks</h3><p>Some southern California creeks sit near zero most years, so "normal" can still mean nothing. Under <span id="floor">0.5</span> cubic feet per second, a waterfall is called a Trickle whatever the percentile says.</p></div>
+   <div><h3>Honest about proxies</h3><p>Few waterfalls have their own gauge. Each card says whether the gauge is on the same creek, in the same watershed, or simply the nearest one, so you know how much to trust it.</p></div>
+  </div>
+  <div class="warn"><b>Before you go:</b> this is a guide, not a safety report. Check the park's own conditions page, and stay out of fast water near the top of any fall.</div>
+ </section>
+</main>
+
+<footer><div class="wrap">
+ Data from the <a href="https://waterservices.usgs.gov/" target="_blank" rel="noopener">USGS Water Services</a> API. Waterfall positions on the map are approximate.
+ Built by Alexander Tavidian. <a href="https://github.com/alexandertavidian/ca-waterfall-watch" target="_blank" rel="noopener">Code on GitHub</a>.
+</div></footer>
+
+<script>
+const COLORS={roaring:"var(--roaring)",strong:"var(--strong)",flowing:"var(--flowing)",low:"var(--low)",very_low:"var(--very_low)",trickle:"var(--trickle)",always:"var(--always)",no_data:"var(--no_data)"};
+const ORDER=["roaring","strong","flowing","always","low","very_low","trickle","no_data"];
+const LINK={same_creek:"Gauge on the same creek",same_watershed:"Gauge in the same watershed",nearby:"Nearest gauge, so an estimate",spring_fed:"Spring-fed"};
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const REGIONS=["Sierra Nevada","Big Sur and Bay Area","Southern California","Northern California"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=v=>v==null?"–":v>=100?Math.round(v).toLocaleString():v>=10?(+v.toFixed(1)).toString():(+v.toPrecision(2)).toString();
+const ord=n=>{n=Math.round(n);const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const nice=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const md=mmdd=>{const [m,d]=mmdd.split("-").map(Number);return MONTHS[m-1]+" "+d};
+
+function pill(key,label){return `<span class="pill" style="background:${COLORS[key]}">${esc(label)}</span>`}
+
+function compareText(w,asOf){
+ if(w.status==="always")return "Fed by springs, so it runs all year.";
+ if(w.pct==null)return "No recent reading.";
+ const d=new Date(asOf+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ const yrs=w.n_years?` (${w.n_years} years of records)`:"";
+ const p=Math.round(w.pct);
+ const base=p>=50?`Higher than ${p}% of past ${d} readings${yrs}.`:`Lower than ${100-p}% of past ${d} readings${yrs}.`;
+ return w.status==="trickle"?base+` Even so, under ${DATA.trickle_cfs} cubic feet per second the falls barely run.`:base;
+}
+
+function spark(w){
+ const days=(w.days||[]).filter(r=>r[1]!=null);
+ if(days.length<2)return "";
+ const W=320,H=96,pad={l:4,r:4,t:8,b:16};
+ const vals=days.flatMap(r=>[r[1],r[3],r[5]]).filter(v=>v!=null&&v>0);
+ const lo=Math.max(Math.min(...vals),0.01),hi=Math.max(...vals);
+ const ly=v=>Math.log10(Math.max(v,lo));
+ const x=i=>pad.l+i*(W-pad.l-pad.r)/(days.length-1);
+ const y=v=>pad.t+(H-pad.t-pad.b)*(1-(ly(v)-ly(lo))/((ly(hi)-ly(lo))||1));
+ const band=days.map((r,i)=>[x(i),y(r[3]??lo)]).concat(days.map((r,i)=>[x(i),y(r[5]??lo)]).reverse());
+ const path=k=>days.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(r[k]??lo).toFixed(1)).join("");
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily flow for the last five weeks against the normal range">
+  <polygon class="band" points="${band.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ")}"/>
+  <path class="med" d="${path(4)}" vector-effect="non-scaling-stroke"/>
+  <path class="now" d="${path(1)}" vector-effect="non-scaling-stroke"/>
+  <text x="${pad.l}" y="${H-3}">${esc(md(days[0][0]))}</text>
+  <text x="${W-pad.r}" y="${H-3}" text-anchor="end">${esc(md(days[days.length-1][0]))}</text>
+ </svg>`;
+}
+
+function months(w,asOf){
+ const m=w.monthly||[];const mx=Math.max(...m.filter(v=>v!=null),0)||1;const cur=new Date(asOf+"T12:00:00").getMonth();
+ return `<div class="months" aria-hidden="true">${m.map((v,i)=>`<div class="${i===cur?"cur":""}" style="height:${Math.max(4,100*Math.sqrt((v||0)/mx))}%" title="${MONTHS[i]}: typical ${fmt(v)} cfs"></div>`).join("")}</div>
+ <div class="mlab">${MONTHS.map(s=>`<span>${s[0]}</span>`).join("")}</div>`;
+}
+
+function card(w,data){
+ const st=data.statuses[w.status];
+ let body="";
+ if(w.status==="always"){
+  body=`<div class="always">${esc(w.note)}</div>`;
+ }else{
+  const peak=w.peak_month!=null?MONTHS[w.peak_month]:null;
+  const share=w.share_of_peak!=null?Math.round(100*w.share_of_peak):null;
+  const seasonTxt=peak?`Usually peaks in ${peak}.${share!=null&&w.peak_month!==new Date(data.as_of+"T12:00:00").getMonth()?` Right now the creek carries about ${share<1?"<1":share}% of a typical ${peak} flow.`:""}`:"";
+  body=`<div class="big"><b>${fmt(w.cfs)}</b><span>cubic feet per second at the gauge${w.reading_source==="daily"?" (last daily average)":""}</span></div>
+  <div class="cmp">${esc(compareText(w,data.as_of))}</div>
+  ${spark(w)}
+  <div class="legend"><span><i style="width:16px;border-top:2px solid var(--ink)"></i>This year</span><span><i style="width:16px;border-top:1.5px dashed #93a39a"></i>Median</span><span><i style="width:12px;height:10px;background:#dfe9e4"></i>Normal range (25th to 75th)</span></div>
+  <div class="season">${esc(seasonTxt)}</div>
+  ${months(w,data.as_of)}`;
+ }
+ const gauge=w.site?` · USGS <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${encodeURIComponent(w.site)}/" target="_blank" rel="noopener">${esc(w.site)}</a>`:"";
+ return `<article class="card" id="${esc(w.id)}" data-region="${esc(w.region)}">
+  <div class="top"><div><h3>${esc(w.name)}</h3><div class="area">${esc(w.area)}</div></div>${pill(w.status,st)}</div>
+  ${body}
+  <div class="foot"><b>${esc(LINK[w.link]||"")}</b>${gauge}${w.status!=="always"?`<br>${esc(w.note)}`:""}</div>
+ </article>`;
+}
+
+function drawMap(falls,outline){
+ const svg=document.getElementById("map");
+ const lon0=-124.6,lon1=-113.9,lat0=32.3,lat1=42.2,k=Math.cos(37.3*Math.PI/180);
+ const Wd=360,sc=Wd/((lon1-lon0)*k),Hd=(lat1-lat0)*sc;
+ const px=(lon,lat)=>[(lon-lon0)*k*sc,(lat1-lat)*sc];
+ svg.setAttribute("viewBox",`0 0 ${Wd} ${Hd.toFixed(0)}`);
+ let s=`<polygon class="ca" points="${outline.map(([a,b])=>px(a,b).map(n=>n.toFixed(1)).join(",")).join(" ")}"/>`;
+ const seen={};
+ for(const w of falls){
+  let [x,y]=px(w.lon,w.lat);const key=Math.round(x/9)+"_"+Math.round(y/9);
+  if(seen[key]){x+=9*seen[key];}seen[key]=(seen[key]||0)+1;
+  s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${COLORS[w.status]}" data-id="${esc(w.id)}"><title>${esc(w.name)}</title></circle>`;
+ }
+ const labels=[["Yosemite",-119.6,37.95],["Lake Tahoe",-120.0,39.2],["Big Sur",-121.5,35.95],["Los Angeles",-118.25,33.9],["San Diego",-117.1,32.65],["San Francisco",-122.4,37.6]];
+ for(const [t,lo,la] of labels){const [x,y]=px(lo,la);s+=`<text x="${(x+9).toFixed(1)}" y="${y.toFixed(1)}">${t}</text>`;}
+ svg.innerHTML=s;
+ svg.querySelectorAll("circle").forEach(c=>{
+  const w=falls.find(f=>f.id===c.dataset.id);
+  c.addEventListener("mouseenter",()=>{document.getElementById("maptip").textContent=`${w.name}: ${DATA.statuses[w.status]}`});
+  c.addEventListener("click",()=>jump(w.id));
+ });
+}
+
+function jump(id){
+ setFilter("All");
+ const el=document.getElementById(id);if(!el)return;
+ el.scrollIntoView({behavior:"smooth",block:"start"});
+ el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600);
+}
+
+let DATA=null;
+function setFilter(r){
+ document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
+ document.querySelectorAll(".card").forEach(c=>{c.style.display=(r==="All"||c.dataset.region===r)?"":"none"});
+}
+
+function quick(falls,data){
+ let h=`<thead><tr><th>Waterfall</th><th>Status</th><th class="num">vs. normal</th></tr></thead><tbody>`;
+ for(const r of REGIONS){
+  const fs=falls.filter(f=>f.region===r);if(!fs.length)continue;
+  h+=`<tr class="reg"><td colspan="3">${esc(r)}</td></tr>`;
+  for(const w of fs){
+   const vs=w.status==="always"?"Spring-fed":w.pct==null?"–":ord(w.pct)+" pct";
+   h+=`<tr><td><a href="#${esc(w.id)}" data-id="${esc(w.id)}">${esc(w.name)}</a></td><td>${pill(w.status,data.statuses[w.status])}</td><td class="num">${esc(vs)}</td></tr>`;
+  }
+ }
+ const t=document.getElementById("quick");t.innerHTML=h+"</tbody>";
+ t.querySelectorAll("a[data-id]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();jump(a.dataset.id)}));
+}
+
+function weeksTable(falls,histText){
+ const rows=histText.trim().split("\n").slice(1).map(l=>{const [week,id,cfs,pct,status]=l.split(",");return {week,id,cfs:+cfs,pct:+pct,status}});
+ const weeks=[...new Set(rows.map(r=>r.week))].sort().slice(-8);
+ const get=(id,wk)=>rows.find(r=>r.id===id&&r.week===wk);
+ let h=`<table><thead><tr><th>Waterfall</th>${weeks.map(w=>`<th>Week of ${esc(new Date(w+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}))}</th>`).join("")}</tr></thead><tbody>`;
+ for(const f of falls){
+  if(f.status==="always")continue;
+  h+=`<tr><td>${esc(f.name)}</td>${weeks.map(wk=>{const r=get(f.id,wk);if(!r)return `<td class="c"><div style="background:var(--no_data)">–</div></td>`;return `<td class="c"><div style="background:${COLORS[r.status]||COLORS.no_data}" title="${esc(fmt(r.cfs))} cfs, ${esc(ord(r.pct))} percentile">${esc(DATA.statuses[r.status]||r.status)}</div></td>`}).join("")}</tr>`;
+ }
+ document.getElementById("weeks").innerHTML=h+"</tbody></table>";
+}
+
+function headline(falls,data){
+ const n=falls.length;const c=data.counts;
+ const running=(c.roaring||0)+(c.strong||0)+(c.flowing||0)+(c.always||0);
+ const parts=[`${running} of ${n} waterfalls are running`];
+ const low=falls.filter(f=>["low","very_low"].includes(f.status)).map(f=>f.name);
+ const tr=falls.filter(f=>f.status==="trickle").map(f=>f.name);
+ const hi=falls.filter(f=>["roaring","strong"].includes(f.status)).map(f=>f.name);
+ const list=a=>a.length<=2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+ let s=parts[0]+".";
+ if(hi.length)s+=` ${list(hi)} ${hi.length>1?"are":"is"} running above normal.`;
+ if(low.length)s+=` ${list(low)} ${low.length>1?"are":"is"} running low.`;
+ if(tr.length)s+=` ${list(tr)} ${tr.length>1?"are":"is"} down to a trickle.`;
+ return s;
+}
+
+async function main(){
+ try{
+  const [data,outline,hist]=await Promise.all([
+   fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("latest.json "+r.status);return r.json()}),
+   fetch("data/california.json").then(r=>r.json()),
+   fetch("data/history.csv",{cache:"no-store"}).then(r=>r.ok?r.text():"week,id,cfs,pct,status\n")
+  ]);
+  DATA=data;
+  const falls=data.waterfalls;
+  document.getElementById("lead").textContent=headline(falls,data);
+  document.getElementById("updated").textContent=`Readings as of ${nice(data.as_of)}. Updated every Monday.`;
+  document.getElementById("floor").textContent=data.trickle_cfs;
+  document.getElementById("chips").innerHTML=ORDER.filter(k=>data.counts[k]).map(k=>`<span class="chip"><span class="dot" style="background:${COLORS[k]}"></span>${esc(data.statuses[k])}: ${data.counts[k]}</span>`).join("");
+  drawMap(falls,outline.lonlat);
+  quick(falls,data);
+  document.getElementById("filters").innerHTML=["All",...REGIONS.filter(r=>falls.some(f=>f.region===r))].map(r=>`<button data-r="${esc(r)}" class="${r==="All"?"on":""}">${esc(r)}</button>`).join("");
+  document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.r)));
+  document.getElementById("grid").innerHTML=REGIONS.flatMap(r=>falls.filter(f=>f.region===r)).map(w=>card(w,data)).join("");
+  weeksTable(REGIONS.flatMap(r=>falls.filter(f=>f.region===r)),hist);
+ }catch(e){
+  document.getElementById("error").innerHTML=`<div class="err">Couldn't load the latest readings (${esc(e.message)}).</div>`;
+  document.getElementById("lead").textContent="The readings didn't load.";
+ }
+}
+main();
+</script>
+</body>
+</html>
